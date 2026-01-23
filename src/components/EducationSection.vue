@@ -7,7 +7,9 @@
       :style="{ opacity: 0 }"
       class="text-center mb-10 sm:mb-14"
     >
-      <h1 class="text-3xl sm:text-5xl md:text-6xl font-light text-white mb-4 bg-gradient-to-r from-white via-blue-50 to-white bg-clip-text text-transparent">
+      <h1
+        class="text-3xl sm:text-5xl md:text-6xl font-light text-white mb-4 bg-gradient-to-r from-white via-blue-50 to-white bg-clip-text"
+      >
         Education & Courses
       </h1>
     </motion.section>
@@ -30,11 +32,11 @@
               scale: 1.03,
               backgroundColor: 'rgba(255, 255, 255, 0.12)',
               borderColor: 'rgba(59, 130, 246, 0.5)',
-              boxShadow: '0 8px 30px rgba(59, 130, 246, 0.2)'
+              boxShadow: '0 8px 30px rgba(59, 130, 246, 0.2)',
             }"
             :transition="{
               duration: 0.5,
-              delay: 0.2 + index * 0.1
+              delay: 0.2 + index * 0.1,
             }"
             :style="{ opacity: 0 }"
             class="edu-card flex flex-col sm:flex-row sm:items-center sm:justify-between rounded-lg p-3 sm:p-4 gap-2 sm:gap-0 cursor-pointer border border-transparent"
@@ -65,11 +67,11 @@
               scale: 1.03,
               backgroundColor: 'rgba(255, 255, 255, 0.12)',
               borderColor: 'rgba(168, 85, 247, 0.5)',
-              boxShadow: '0 8px 30px rgba(168, 85, 247, 0.2)'
+              boxShadow: '0 8px 30px rgba(168, 85, 247, 0.2)',
             }"
             :transition="{
               duration: 0.5,
-              delay: 0.4 + index * 0.1
+              delay: 0.4 + index * 0.1,
             }"
             :style="{ opacity: 0 }"
             class="course-card flex flex-col sm:flex-row sm:items-center sm:justify-between rounded-lg p-3 sm:p-4 gap-2 sm:gap-0 cursor-pointer border border-transparent"
