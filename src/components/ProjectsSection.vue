@@ -1,18 +1,41 @@
 <template>
   <main class="container mx-auto px-4 py-12 sm:py-16 max-w-6xl">
-    <section class="text-center mb-10 sm:mb-14">
-      <h1 class="text-3xl sm:text-5xl md:text-6xl font-light text-white mb-4">Projects</h1>
+    <motion.section
+      :initial="{ opacity: 0 }"
+      :animate="{ opacity: 1 }"
+      :transition="{ duration: 0.6 }"
+      :style="{ opacity: 0 }"
+      class="text-center mb-10 sm:mb-14"
+    >
+      <h1
+        class="text-3xl sm:text-5xl md:text-6xl font-light text-white mb-4 bg-gradient-to-r from-white via-blue-50 to-white bg-clip-text"
+      >
+        Projects
+      </h1>
       <p class="text-base sm:text-lg text-gray-400 max-w-2xl mx-auto px-2">
         A showcase of my projects.
       </p>
-    </section>
+    </motion.section>
 
     <section>
       <div id="projects" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
-        <div
-          v-for="project in projects"
+        <motion.div
+          v-for="(project, index) in projects"
           :key="project.id"
-          class="bg-white/5 border border-white/10 rounded-lg p-4 sm:p-6 hover:bg-white/10 transition-all duration-300 hover:translate-y-[-2px] flex flex-col touch-manipulation"
+          :initial="{ opacity: 0 }"
+          :animate="{ opacity: 1 }"
+          :whileHover="{
+            scale: 1.03,
+            backgroundColor: 'rgba(255, 255, 255, 0.12)',
+            borderColor: 'rgba(59, 130, 246, 0.5)',
+            boxShadow: '0 12px 40px rgba(59, 130, 246, 0.25)',
+          }"
+          :transition="{
+            duration: 0.5,
+            delay: 0.2 + index * 0.1,
+          }"
+          :style="{ opacity: 0 }"
+          class="project-card bg-white/5 border border-white/10 rounded-lg p-4 sm:p-6 flex flex-col touch-manipulation cursor-pointer backdrop-blur-sm"
           :aria-label="`Project: ${project.name}`"
         >
           <h3 class="text-lg sm:text-xl font-medium text-white mb-3 sm:mb-4">
@@ -50,6 +73,13 @@
               Coming Soon
             </span>
 
+            <span
+              v-else-if="project.status === ProjectStatus.MOCK_UP"
+              class="pointer-events-none opacity-70 bg-purple-500/10 border border-purple-500/30 text-purple-300 px-4 py-3 rounded-lg font-medium text-center text-sm min-h-[44px] flex items-center justify-center"
+            >
+              Mock Up
+            </span>
+
             <a
               v-else
               :href="project.liveUrl"
@@ -76,7 +106,7 @@
               GitHub
             </a>
           </div>
-        </div>
+        </motion.div>
       </div>
     </section>
   </main>
@@ -84,11 +114,13 @@
 
 <script setup lang="ts">
 import { ref } from 'vue'
+import { motion } from 'motion-v'
 
 enum ProjectStatus {
   LIVE = 'live',
   DEPRECATED = 'deprecated',
   COMING_SOON = 'coming_soon',
+  MOCK_UP = 'mock_up',
 }
 
 interface Project {
@@ -104,14 +136,14 @@ interface Project {
 
 const projects = ref<Project[]>([
   {
-    id: 3,
+    id: 1,
     name: 'E-commerce Honey Store',
     type: 'site',
     description:
       'Online store website built with React(Vite), Tailwind CSS, Nest JS and PostgreSQL database. Backend repository is private, but frontend is available for review.',
     techStack: ['React', 'Vite', 'Tailwind CSS', 'Nest JS', 'PostgreSQL'],
-    liveUrl: 'https://makmela-app.vercel.app/',
-    githubUrl: 'https://github.com/mario-gurmeshevski/makmela-app',
+    liveUrl: 'https://e-commerce-mario-gurmeshevski.vercel.app/',
+    githubUrl: 'https://github.com/mario-gurmeshevski/e_commerce_project',
     status: ProjectStatus.LIVE,
   },
   {
@@ -125,7 +157,7 @@ const projects = ref<Project[]>([
     status: ProjectStatus.LIVE,
   },
   {
-    id: 1,
+    id: 3,
     name: 'Personal Website(Old)',
     type: 'site',
     description: 'Responsive personal website built with HTML, CSS, JavaScript and Tailwind CSS.',
@@ -136,17 +168,28 @@ const projects = ref<Project[]>([
   },
   {
     id: 4,
-    name: 'Social Media',
+    name: 'Eco City Site',
     type: 'site',
     description:
-      'Social Media website built with Angular, Tailwind CSS, Nest JS and PostgreSQL database.',
-    techStack: ['Angular', 'Tailwind CSS', 'Nest JS', 'PostgreSQL'],
+      'An eco-friendly city application promoting sustainable transportation through walking and cycling instead of driving, while encouraging recycling habits.',
+    techStack: ['React', 'Vite', 'Tailwind CSS'],
     liveUrl: '#',
-    githubUrl: '#',
-    status: ProjectStatus.COMING_SOON,
+    githubUrl: 'https://github.com/mario-gurmeshevski/eco_city_site',
+    status: ProjectStatus.MOCK_UP,
   },
   {
     id: 5,
+    name: 'Taste & Learn',
+    type: 'site',
+    description:
+      'An interactive video quiz application where users watch synchronized video content and answer timed questions. ',
+    techStack: ['React', 'Vite', 'Tailwind CSS'],
+    liveUrl: 'https://tasteandlearn.vercel.app',
+    githubUrl: 'https://github.com/mario-gurmeshevski/taste_and_learn',
+    status: ProjectStatus.LIVE,
+  },
+  {
+    id: 6,
     name: 'Crypto Alert Tool',
     type: 'tool',
     description:
@@ -158,3 +201,43 @@ const projects = ref<Project[]>([
   },
 ])
 </script>
+
+<style scoped>
+.project-card {
+  transition:
+    transform 0.2s cubic-bezier(0.4, 0, 0.2, 1),
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.project-card:hover {
+  transition:
+    transform 0.3s cubic-bezier(0.4, 0, 0.2, 1),
+    background-color 0.3s ease,
+    border-color 0.3s ease,
+    box-shadow 0.3s ease;
+}
+
+/* Tech stack badges */
+.project-card span[class*='bg-white/10'] {
+  transition: all 0.2s ease;
+}
+
+.project-card:hover span[class*='bg-white/10'] {
+  background: rgba(59, 130, 246, 0.2);
+  border-color: rgba(59, 130, 246, 0.3);
+}
+
+/* Button hover effects */
+.project-card a {
+  transition: all 0.2s ease;
+}
+
+/* Mobile-specific: disable hover transform effect */
+@media (max-width: 640px) {
+  .project-card:hover {
+    transform: none !important;
+  }
+}
+</style>
