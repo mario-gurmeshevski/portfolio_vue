@@ -59,10 +59,10 @@ interface Interest {
 }
 
 const interests = ref<Interest[]>([
-  { id: 1, name: 'Vue and Svelte' },
+  { id: 1, name: 'Vue' },
   { id: 2, name: 'Web Development' },
   { id: 3, name: 'Cyber Security' },
-  { id: 4, name: 'Tennis' },
+  { id: 4, name: 'Homelab Stuff' },
   { id: 5, name: 'Open Source Alternatives to Everyday apps' },
 ])
 </script>

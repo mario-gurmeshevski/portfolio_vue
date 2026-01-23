@@ -1,13 +1,18 @@
 <template>
   <main class="container mx-auto px-4 py-8 sm:py-12 lg:py-16 max-w-4xl">
-    <section class="text-center mb-10 sm:mb-14">
+    <motion.section
+      :initial="{ opacity: 0, y: 30 }"
+      :animate="{ opacity: 1, y: 0 }"
+      :transition="{ duration: 0.6, ease: 'easeOut' }"
+      class="text-center mb-10 sm:mb-14"
+    >
       <h1 class="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-light text-white mb-4">
         Skills
       </h1>
       <p class="text-base sm:text-lg text-gray-400 max-w-2xl mx-auto px-2">
         My technical expertise and current focus areas
       </p>
-    </section>
+    </motion.section>
 
     <section class="mb-16 sm:mb-20">
       <h2 class="text-xl sm:text-2xl font-light text-white mb-8 sm:mb-12 text-center">
@@ -15,10 +20,15 @@
       </h2>
 
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
-        <div
-          v-for="category in skillCategories"
+        <motion.div
+          v-for="(category, index) in skillCategories"
           :key="category.title"
-          class="bg-white/5 border border-white/10 rounded-lg p-4 sm:p-6 hover:bg-white/10 transition-all duration-300 sm:hover:translate-y-[-2px] touch-manipulation"
+          :initial="{ opacity: 0, scale: 0.8, rotateY: -15 }"
+          :animate="{ opacity: 1, scale: 1, rotateY: 0 }"
+          :whileHover="{ scale: 1.05, rotateY: 5, backgroundColor: 'rgba(255, 255, 255, 0.12)' }"
+          :transition="{ duration: 0.5, delay: index * 0.08, ease: [0.34, 1.56, 0.64, 1] }"
+          :style="{ opacity: 0, transformStyle: 'preserve-3d', perspective: 1000 }"
+          class="skill-card bg-white/5 border border-white/10 rounded-lg p-4 sm:p-6 hover:shadow-lg hover:shadow-blue-500/20 touch-manipulation cursor-pointer"
         >
           <h3
             class="text-base sm:text-lg font-medium text-white mb-3 sm:mb-4 flex items-center justify-center sm:justify-start"
@@ -38,7 +48,7 @@
               {{ skill }}
             </div>
           </div>
-        </div>
+        </motion.div>
       </div>
     </section>
 
@@ -49,23 +59,52 @@
 
       <div class="max-w-2xl mx-auto">
         <div class="space-y-4 sm:space-y-6">
-          <div
-            v-for="focus in currentFocus"
+          <motion.div
+            v-for="(focus, index) in currentFocus"
             :key="focus.topic"
-            class="bg-white/5 border border-white/10 rounded-lg p-4 sm:p-6 hover:bg-white/10 transition-all duration-300 sm:hover:translate-y-[-2px] touch-manipulation"
+            :initial="{ opacity: 0, x: -100, scale: 0.9 }"
+            :animate="{ opacity: 1, x: 0, scale: 1 }"
+            :whileHover="{
+              x: 10,
+              scale: 1.02,
+              backgroundColor: 'rgba(255, 255, 255, 0.12)',
+              boxShadow: '0 0 30px rgba(59, 130, 246, 0.3)'
+            }"
+            :transition="{
+              duration: 0.6,
+              delay: 0.3 + index * 0.12,
+              ease: [0.25, 0.1, 0.25, 1]
+            }"
+            :style="{ opacity: 0 }"
+            class="focus-card bg-white/5 border border-white/10 rounded-lg p-4 sm:p-6 relative overflow-hidden touch-manipulation cursor-pointer"
           >
-            <h4 class="text-sm sm:text-base font-medium text-white mb-2 text-center sm:text-left">
-              {{ focus.topic }}
-            </h4>
-            <p class="text-xs sm:text-sm text-gray-400 leading-relaxed text-center sm:text-left">
-              {{ focus.description }}
-            </p>
-          </div>
+            <!-- Animated gradient background on hover -->
+            <motion.div
+              :initial="{ opacity: 0 }"
+              :whileHover="{ opacity: 1 }"
+              :transition="{ duration: 0.3 }"
+              class="absolute inset-0 bg-gradient-to-r from-blue-500/10 via-purple-500/10 to-blue-500/10 pointer-events-none"
+              style="opacity: 0"
+            />
+            <div class="relative z-10">
+              <h4 class="text-sm sm:text-base font-medium text-white mb-2 text-center sm:text-left">
+                {{ focus.topic }}
+              </h4>
+              <p class="text-xs sm:text-sm text-gray-400 leading-relaxed text-center sm:text-left">
+                {{ focus.description }}
+              </p>
+            </div>
+          </motion.div>
         </div>
       </div>
     </section>
 
-    <section class="text-center">
+    <motion.section
+      :initial="{ opacity: 0, y: 30 }"
+      :animate="{ opacity: 1, y: 0 }"
+      :transition="{ duration: 0.6, delay: 0.6, ease: 'easeOut' }"
+      class="text-center"
+    >
       <div class="max-w-xl mx-auto px-2">
         <h3 class="text-xl sm:text-2xl font-light text-white mb-4">Let's Work Together</h3>
         <p class="text-gray-400 mb-6 sm:mb-8 text-sm sm:text-base">
@@ -75,24 +114,25 @@
         <div class="flex flex-col sm:flex-row gap-3 sm:gap-4 justify-center max-w-md mx-auto">
           <a
             href="/contact"
-            class="button bg-transparent text-white border border-solid border-[rgba(255, 255, 255, 0.3)] rounded-md py-3 px-6 text-sm w-full sm:w-auto text-center min-h-[44px] flex items-center justify-center touch-manipulation"
+            class="button bg-transparent text-white border border-solid border-[rgba(255, 255, 255, 0.3)] rounded-md py-3 px-6 text-sm w-full sm:w-auto text-center min-h-[44px] flex items-center justify-center touch-manipulation transition-all duration-300 ease hover:bg-white/10 hover:border-white/50"
           >
             Get In Touch
           </a>
           <a
             href="/#projects"
-            class="button bg-transparent text-white border border-solid border-[rgba(255, 255, 255, 0.3)] rounded-md py-3 px-6 text-sm w-full sm:w-auto text-center min-h-[44px] flex items-center justify-center touch-manipulation"
+            class="button bg-transparent text-white border border-solid border-[rgba(255, 255, 255, 0.3)] rounded-md py-3 px-6 text-sm w-full sm:w-auto text-center min-h-[44px] flex items-center justify-center touch-manipulation transition-all duration-300 ease hover:bg-white/10 hover:border-white/50"
           >
             View Projects
           </a>
         </div>
       </div>
-    </section>
+    </motion.section>
   </main>
 </template>
 
 <script setup lang="ts">
 import { ref } from 'vue'
+import { motion } from 'motion-v'
 
 interface SkillCategory {
   title: string
@@ -148,18 +188,73 @@ const currentFocus = ref<CurrentFocus[]>([
 </script>
 
 <style scoped>
-.button {
-  transition: all 0.3s ease;
-}
-
-.button:hover {
-  background: rgba(255, 255, 255, 0.1);
-  border-color: rgba(255, 255, 255, 0.5);
-}
-
+/* Mobile-specific: disable hover transform effect */
 @media (max-width: 640px) {
   .button:hover {
     transform: none;
   }
+}
+
+/* Skill cards enhanced styling */
+.skill-card {
+  transform-style: preserve-3d;
+  backface-visibility: hidden;
+}
+
+/* Continuous pulse animation for learning cards */
+.focus-card {
+  position: relative;
+}
+
+.focus-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(59, 130, 246, 0.5),
+    transparent
+  );
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  background-size: 200% 100%;
+  animation: shimmer 3s infinite;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.focus-card:hover::before {
+  opacity: 1;
+}
+
+@keyframes shimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+/* Skill icon glow on hover */
+.skill-card:hover :deep([class*='icon']) {
+  filter: drop-shadow(0 0 8px rgba(59, 130, 246, 0.6));
+}
+
+/* Skill items hover effect */
+.skill-card div[class*='text-gray-300'] {
+  transition: all 0.2s ease;
+  border-radius: 4px;
+  padding-left: 0.5rem;
+  padding-right: 0.5rem;
+}
+
+.skill-card:hover div[class*='text-gray-300'] {
+  color: rgb(209 213 219);
+  background: rgba(255, 255, 255, 0.05);
 }
 </style>

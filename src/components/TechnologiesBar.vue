@@ -1,54 +1,70 @@
 <template>
   <div class="max-w-[600px] mx-auto overflow-hidden">
     <section
+      ref="techBarRef"
       class="tech-bar w-max flex overflow-hidden whitespace-nowrap"
-      :style="{ animationPlayState: animationState }"
+      @mouseenter="pauseAnimation"
+      @mouseleave="resumeAnimation"
     >
-      <div
-        class="inline-block mb-8 mr-6 group relative flex-shrink-0 mt-[3px]"
+      <motion.div
+        class="inline-block mb-9 mr-6 mt-1 group relative flex-shrink-0"
         v-for="technology in technologies"
         :key="technology.id"
+        :initial="{ opacity: 0, scale: 0, rotate: -180 }"
+        :animate="{ opacity: 1, scale: 1, rotate: 0 }"
+        :transition="{
+          duration: 0.6,
+          delay: technology.id * 0.03,
+          ease: [0.34, 1.56, 0.64, 1],
+        }"
+        :style="{ opacity: 0 }"
       >
         <component
           :is="technology.icon"
-          class="w-8 h-8 tech-icon transition-all duration-300 ease-in-out group-hover:scale-110 opacity-30 hover:opacity-100"
-          @mouseenter="pauseAnimation"
-          @mouseleave="resumeAnimation"
+          class="w-8 h-8 tech-icon transition-all duration-300 ease-in-out opacity-30 group-hover:opacity-100 group-hover:scale-125"
           :style="{ '--hover-color': technology.color || '#2aaaea' }"
           :aria-label="technology.name"
         />
         <span
-          class="absolute top-10 left-1/2 transform -translate-x-1/2 bg-gray-900 text-white text-xs px-2 py-1 rounded-md opacity-0 group-hover:opacity-100 transition-all duration-300 ease-in-out translate-y-2 group-hover:translate-y-0 whitespace-nowrap pointer-events-none"
+          class="absolute top-10 left-1/2 transform -translate-x-1/2 bg-gray-900/95 backdrop-blur-sm text-white text-xs px-2 py-1 rounded-md opacity-0 group-hover:opacity-100 transition-all duration-300 ease-in-out translate-y-2 group-hover:translate-y-0 whitespace-nowrap pointer-events-none border border-white/10 shadow-lg"
         >
           {{ technology.name }}
         </span>
-      </div>
+      </motion.div>
 
-      <div
+      <motion.div
         class="inline-block mb-8 mr-6 group relative flex-shrink-0 mt-[3px]"
         v-for="technology in technologies"
         :key="'dup-' + technology.id"
+        :initial="{ opacity: 0, scale: 0, rotate: -180 }"
+        :animate="{ opacity: 1, scale: 1, rotate: 0 }"
+        :transition="{
+          duration: 0.6,
+          delay: technology.id * 0.03,
+          ease: [0.34, 1.56, 0.64, 1],
+        }"
+        :style="{ opacity: 0 }"
       >
         <component
           :is="technology.icon"
-          class="w-8 h-8 tech-icon transition-all duration-300 ease-in-out group-hover:scale-110 opacity-30 hover:opacity-100"
-          @mouseenter="pauseAnimation"
-          @mouseleave="resumeAnimation"
+          class="w-8 h-8 tech-icon transition-all duration-300 ease-in-out opacity-30 group-hover:opacity-100 group-hover:scale-125"
           :style="{ '--hover-color': technology.color || '#2aaaea' }"
           :aria-label="technology.name"
         />
         <span
-          class="absolute top-10 left-1/2 transform -translate-x-1/2 bg-gray-900 text-white text-xs px-2 py-1 rounded-md opacity-0 group-hover:opacity-100 transition-all duration-300 ease-in-out translate-y-2 group-hover:translate-y-0 whitespace-nowrap pointer-events-none"
+          class="absolute top-10 left-1/2 transform -translate-x-1/2 bg-gray-900/95 backdrop-blur-sm text-white text-xs px-2 py-1 rounded-md opacity-0 group-hover:opacity-100 transition-all duration-300 ease-in-out translate-y-2 group-hover:translate-y-0 whitespace-nowrap pointer-events-none border border-white/10 shadow-lg"
         >
           {{ technology.name }}
         </span>
-      </div>
+      </motion.div>
     </section>
   </div>
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue'
+import { ref, onMounted } from 'vue'
+import { animate, motion } from 'motion-v'
+
 interface Technology {
   id: number
   name: string
@@ -77,32 +93,68 @@ const technologies = ref<Technology[]>([
   { id: 16, name: 'Visual Studio Code', icon: 'SiVisualstudiocode', color: '#1F9CF0' },
 ])
 
-const animationState = ref<'running' | 'paused'>('running')
+const techBarRef = ref<HTMLElement | null>(null)
+let animationControl: ReturnType<typeof animate> | null = null
+
+onMounted(() => {
+  if (techBarRef.value) {
+    animationControl = animate(
+      techBarRef.value as HTMLElement,
+      { x: ['0%', '-50%'] },
+      {
+        duration: 40,
+        repeat: Infinity,
+        ease: 'linear',
+      },
+    )
+  }
+})
 
 const pauseAnimation = (): void => {
-  animationState.value = 'paused'
+  if (animationControl) {
+    animationControl.pause()
+  }
 }
 
 const resumeAnimation = (): void => {
-  animationState.value = 'running'
+  if (animationControl) {
+    animationControl.play()
+  }
 }
 </script>
 
 <style scoped>
-.tech-bar {
-  animation: scrollRightToLeft 40s linear infinite;
+.tech-icon {
+  filter: drop-shadow(0 0 0px var(--hover-color));
+  transition: all 0.3s ease;
 }
 
 .tech-icon:hover {
   color: var(--hover-color);
+  filter: drop-shadow(0 0 3px var(--hover-color));
 }
 
-@keyframes scrollRightToLeft {
-  0% {
-    transform: translateX(0);
-  }
+/* Floating animation for tech icons */
+.group {
+  animation: float 3s ease-in-out infinite;
+}
+
+.group:nth-child(even) {
+  animation-delay: -1.5s;
+}
+
+@keyframes float {
+  0%,
   100% {
-    transform: translateX(-50%);
+    transform: translateY(0);
   }
+  50% {
+    transform: translateY(-3px);
+  }
+}
+
+/* Glow pulse on hover */
+.group:hover {
+  animation: none;
 }
 </style>

@@ -1,14 +1,24 @@
 <template>
   <main class="container mx-auto px-4 py-8 sm:py-12 lg:py-16 max-w-4xl">
-    <section class="text-center mb-12 sm:mb-16 lg:mb-20">
+    <motion.section
+      :initial="{ opacity: 0, y: 30 }"
+      :animate="{ opacity: 1, y: 0 }"
+      :transition="{ duration: 0.6, ease: 'easeOut' }"
+      class="text-center mb-12 sm:mb-16 lg:mb-20"
+    >
       <h1 class="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-light text-white mb-4">
         Contact
       </h1>
       <p class="text-base sm:text-lg text-gray-400 max-w-2xl mx-auto px-2">Let's connect!</p>
-    </section>
+    </motion.section>
 
     <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 sm:gap-12 lg:gap-16">
-      <section class="order-2 lg:order-1">
+      <motion.section
+        :initial="{ opacity: 0, x: -50 }"
+        :animate="{ opacity: 1, x: 0 }"
+        :transition="{ duration: 0.6, delay: 0.2, ease: 'easeOut' }"
+        class="order-2 lg:order-1"
+      >
         <h2 class="text-xl sm:text-2xl font-light text-white mb-6 sm:mb-8 text-center lg:text-left">
           Send a Message
         </h2>
@@ -22,7 +32,7 @@
               name="name"
               v-model="form.name"
               required
-              class="form-input w-full bg-white/5 border border-white/20 rounded-lg px-4 py-3 text-white placeholder-gray-400 focus:border-white/50 focus:outline-none transition-colors duration-200 min-h-[44px] touch-manipulation"
+              class="form-input w-full bg-white/5 border border-white/20 rounded-lg px-4 py-3 text-white placeholder-gray-400 focus:border-white/50 focus:outline-none focus:ring-1 focus:ring-white/20 transition-colors duration-200 min-h-[44px] touch-manipulation"
               placeholder="Your name"
             />
           </div>
@@ -35,7 +45,7 @@
               name="email"
               v-model="form.email"
               required
-              class="form-input w-full bg-white/5 border border-white/20 rounded-lg px-4 py-3 text-white placeholder-gray-400 focus:border-white/50 focus:outline-none transition-colors duration-200 min-h-[44px] touch-manipulation"
+              class="form-input w-full bg-white/5 border border-white/20 rounded-lg px-4 py-3 text-white placeholder-gray-400 focus:border-white/50 focus:outline-none focus:ring-1 focus:ring-white/20 transition-colors duration-200 min-h-[44px] touch-manipulation"
               placeholder="your.email@example.com"
             />
           </div>
@@ -50,7 +60,7 @@
               name="subject"
               v-model="form.subject"
               required
-              class="form-input w-full bg-white/5 border border-white/20 rounded-lg px-4 py-3 text-white placeholder-gray-400 focus:border-white/50 focus:outline-none transition-colors duration-200 min-h-[44px] touch-manipulation"
+              class="form-input w-full bg-white/5 border border-white/20 rounded-lg px-4 py-3 text-white placeholder-gray-400 focus:border-white/50 focus:outline-none focus:ring-1 focus:ring-white/20 transition-colors duration-200 min-h-[44px] touch-manipulation"
               placeholder="Project inquiry"
             />
           </div>
@@ -65,7 +75,7 @@
               v-model="form.message"
               required
               rows="5"
-              class="form-input w-full bg-white/5 border border-white/20 rounded-lg px-4 py-3 text-white placeholder-gray-400 focus:border-white/50 focus:outline-none transition-colors duration-200 resize-none min-h-[120px] touch-manipulation"
+              class="form-input w-full bg-white/5 border border-white/20 rounded-lg px-4 py-3 text-white placeholder-gray-400 focus:border-white/50 focus:outline-none focus:ring-1 focus:ring-white/20 transition-colors duration-200 resize-none min-h-[120px] touch-manipulation"
               placeholder="Tell me about your project..."
             ></textarea>
           </div>
@@ -73,7 +83,7 @@
           <button
             type="submit"
             :disabled="isSubmitting"
-            class="button cursor-pointer bg-transparent text-white border border-solid border-[rgba(255, 255, 255, 0.3)] rounded-md py-3 px-6 text-sm w-full min-h-[44px] disabled:opacity-70 disabled:cursor-not-allowed touch-manipulation flex items-center justify-center"
+            class="button cursor-pointer bg-transparent text-white border border-solid border-[rgba(255, 255, 255, 0.3)] rounded-md py-3 px-6 text-sm w-full min-h-[44px] disabled:opacity-70 disabled:cursor-not-allowed touch-manipulation flex items-center justify-center transition-all duration-300 ease hover:bg-white/10 hover:border-white/50"
           >
             {{ isSubmitting ? 'Sending...' : 'Send Message' }}
           </button>
@@ -90,9 +100,14 @@
         >
           {{ submitMessage }}
         </div>
-      </section>
+      </motion.section>
 
-      <section class="order-1 lg:order-2">
+      <motion.section
+        :initial="{ opacity: 0, x: 50 }"
+        :animate="{ opacity: 1, x: 0 }"
+        :transition="{ duration: 0.6, delay: 0.4, ease: 'easeOut' }"
+        class="order-1 lg:order-2"
+      >
         <h2 class="text-xl sm:text-2xl font-light text-white mb-6 sm:mb-8 text-center lg:text-left">
           Get in Touch
         </h2>
@@ -154,7 +169,7 @@
             <h3 class="text-base sm:text-lg font-medium text-white mb-3 sm:mb-4">Availability</h3>
             <div class="space-y-2">
               <div class="flex items-center justify-center lg:justify-start">
-                <div class="w-3 h-3 bg-green-400 rounded-full mr-3"></div>
+                <div class="w-3 h-3 bg-green-400 rounded-full mr-3 animate-pulse-glow"></div>
                 <span class="text-gray-300 text-sm">Available</span>
               </div>
               <div class="text-gray-400 text-sm text-center lg:text-left">
@@ -163,13 +178,14 @@
             </div>
           </div>
         </div>
-      </section>
+      </motion.section>
     </div>
   </main>
 </template>
 
 <script setup lang="ts">
 import { ref } from 'vue'
+import { motion } from 'motion-v'
 
 interface ContactForm {
   name: string
@@ -255,19 +271,7 @@ const resetForm = (): void => {
 </script>
 
 <style scoped>
-.form-input:focus {
-  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.2);
-}
-
-.button {
-  transition: all 0.3s ease;
-}
-
-.button:hover {
-  background: rgba(255, 255, 255, 0.1);
-  border-color: rgba(255, 255, 255, 0.5);
-}
-
+/* Mobile-specific: disable hover transform effect */
 @media (max-width: 640px) {
   .button:hover {
     transform: none;
