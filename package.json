@@ -34,7 +34,7 @@
     "npm-run-all2": "^8.0.4",
     "prettier": "3.5.3",
     "tailwindcss": "^4.1.11",
-    "typescript": "~5.8.0",
+    "typescript": "~6.0.2",
     "vite": "^7.0.0",
     "vite-plugin-vue-devtools": "^7.7.7",
     "vue-tsc": "^2.2.10"
