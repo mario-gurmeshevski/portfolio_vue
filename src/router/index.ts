@@ -1,7 +1,8 @@
 import { createRouter, createWebHistory } from 'vue-router'
-import HomeView from '../views/HomeView.vue'
-import SkillsView from '../views/SkillsView.vue'
-import ContactView from '../views/ContactView.vue'
+import HomeView from '@/views/HomeView.vue'
+import SkillsView from '@/views/SkillsView.vue'
+import ContactView from '@/views/ContactView.vue'
+import NotFoundView from '@/views/NotFoundView.vue'
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
@@ -28,6 +29,14 @@ const router = createRouter({
       component: ContactView,
       meta: {
         title: 'Mario Gurmeshevski - Contact',
+      },
+    },
+    {
+      path: '/:pathMatch(.*)*',
+      name: 'not-found',
+      component: NotFoundView,
+      meta: {
+        title: '404 - Page Not Found',
       },
     },
   ],

@@ -12,9 +12,7 @@
         class="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-bold text-white mb-4 leading-tight"
       >
         Hi, I'm
-        <span class="text-white">
-          Mario Gurmeshevski
-        </span>
+        <span class="text-white"> Mario Gurmeshevski </span>
       </motion.h1>
       <motion.p
         :initial="{ opacity: 0 }"
@@ -26,12 +24,15 @@
         <span
           v-for="(word, index) in words"
           :key="index"
-          v-html="word"
           class="word-reveal inline-block"
+          :class="{
+            'text-white': word.highlight,
+            'text-gray-500': word.muted
+          }"
           :style="{
             animationDelay: `${0.5 + index * 0.15}s`
           }"
-        ></span>
+        >{{ word.text }}</span>
       </motion.p>
       <motion.div
         :initial="{ opacity: 0, scale: 0.8 }"
@@ -62,7 +63,7 @@
           download="Mario_Gurmeshevski_Resume.pdf"
           :whileHover="{ scale: 1.08 }"
           :whileTap="{ scale: 0.95 }"
-          class="button bg-transparent text-white border border-solid border-[rgba(255, 255, 255, 0.3)] rounded-md py-3 px-6 text-sm w-full sm:w-auto text-center min-h-[44px] flex items-center justify-center touch-manipulation transition-all duration-300 ease hover:border-white/50"
+          class="button bg-transparent text-white border border-solid border-[rgba(255, 255, 255, 0.3)] rounded-md py-3 px-6 text-sm w-full sm:w-auto text-center min-h-11 flex items-center justify-center touch-manipulation transition-all duration-300 ease hover:border-white/50"
         >
           Download Resume
         </motion.a>
@@ -71,42 +72,40 @@
           @click="scrollToProjects"
           :whileHover="{ scale: 1.08 }"
           :whileTap="{ scale: 0.95 }"
-          class="button bg-transparent text-white border border-solid border-[rgba(255, 255, 255, 0.3)] rounded-md py-3 px-6 text-sm w-full sm:w-auto text-center min-h-[44px] flex items-center justify-center touch-manipulation transition-all duration-300 ease hover:border-white/50"
+          class="button bg-transparent text-white border border-solid border-[rgba(255, 255, 255, 0.3)] rounded-md py-3 px-6 text-sm w-full sm:w-auto text-center min-h-11 flex items-center justify-center touch-manipulation transition-all duration-300 ease hover:border-white/50"
         >
           View My Projects
         </motion.button>
       </motion.div>
     </section>
     <EducationSection />
-    <ProjectsSection ref="projectsSectionRef" />
+    <ProjectsSection ref="projectsSection" />
   </main>
 </template>
 
 <script setup lang="ts">
 import { ref } from 'vue'
 import { motion } from 'motion-v'
-import ProjectsSection from '../components/ProjectsSection.vue'
-import EducationSection from '../components/EducationSection.vue'
-import TechnologiesBar from '../components/TechnologiesBar.vue'
+import ProjectsSection from '@/components/ProjectsSection.vue'
+import EducationSection from '@/components/EducationSection.vue'
+import TechnologiesBar from '@/components/TechnologiesBar.vue'
 
 const resumeAvailable = ref(false)
 const resumeUrl = ref('/resume.pdf')
-const projectsSectionRef = ref<InstanceType<typeof ProjectsSection> | null>(null)
+
+const projectsSection = ref<InstanceType<typeof ProjectsSection> | null>(null)
 
 const words = [
-  'Frontend',
-  '<span class="text-white">Developer</span>',
-  '<span class="text-gray-500">&</span>',
-  'Cyber',
-  '<span class="text-white">Security</span>',
-  'Student'
+  { text: 'Frontend', highlight: false, muted: false },
+  { text: 'Developer', highlight: true, muted: false },
+  { text: '&', highlight: false, muted: true },
+  { text: 'Cyber', highlight: false, muted: false },
+  { text: 'Security', highlight: true, muted: false },
+  { text: 'Student', highlight: false, muted: false }
 ]
 
 const scrollToProjects = (): void => {
-  const projectsElement = document.getElementById('projects')
-  if (projectsElement) {
-    projectsElement.scrollIntoView({ behavior: 'smooth' })
-  }
+  projectsSection.value?.scrollIntoView()
 }
 </script>
 
@@ -126,42 +125,12 @@ const scrollToProjects = (): void => {
   }
 }
 
-/* Gradient shimmer animation */
-.bg-size-200 {
-  background-size: 200% 100%;
-}
-
-@keyframes shimmer {
-  0%,
-  100% {
-    background-position: 0% 50%;
-  }
-  50% {
-    background-position: 100% 50%;
-  }
-}
-
-.animate-shimmer {
-  animation: shimmer 3s ease-in-out infinite;
-}
-
-/* Mobile-specific: disable hover transform effect */
-@media (max-width: 640px) {
-  .button:hover {
-    transform: none;
-  }
-}
-
 /* Reduced motion support */
 @media (prefers-reduced-motion: reduce) {
   .word-reveal {
     animation: none;
     opacity: 1;
     transform: none;
-  }
-
-  .animate-shimmer {
-    animation: none;
   }
 }
 </style>

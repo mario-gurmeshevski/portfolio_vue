@@ -1,5 +1,5 @@
 import type { App } from 'vue'
-import { Fa6LocationDot, Fa6Server, Fa6Envelope } from 'vue-icons-plus/fa6'
+import { Fa6LocationDot, Fa6Server, Fa6Envelope, Fa6Java } from 'vue-icons-plus/fa6'
 import { HiMiniWrenchScrewdriver, HiXMark } from 'vue-icons-plus/hi2'
 import { PiBrowsersFill } from 'vue-icons-plus/pi'
 import {
@@ -21,13 +21,14 @@ import {
   SiTypescript,
   SiVisualstudiocode,
   SiAngular,
-  SiLinkedin,
+  SiLinkedin
 } from 'vue-icons-plus/si'
 
 export default {
   install(app: App) {
     app.component('SiPython', SiPython)
     app.component('SiJavascript', SiJavascript)
+    app.component('Fa6Java', Fa6Java)
     app.component('SiTypescript', SiTypescript)
     app.component('SiCplusplus', SiCplusplus)
     app.component('SiCsharp', SiCsharp)
@@ -51,5 +52,5 @@ export default {
     app.component('Fa6Envelope', Fa6Envelope)
     app.component('Fa6LocationDot', Fa6LocationDot)
     app.component('HiXMark', HiXMark)
-  },
+  }
 }

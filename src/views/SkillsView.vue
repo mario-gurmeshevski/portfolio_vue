@@ -1,8 +1,8 @@
 <template>
-  <main class="container mx-auto px-4 py-8 sm:py-12 lg:py-16 max-w-4xl">
+  <div ref="elementRef" class="container mx-auto px-4 py-8 sm:py-12 lg:py-16 max-w-4xl">
     <motion.section
-      :initial="{ opacity: 0, y: 30 }"
-      :animate="{ opacity: 1, y: 0 }"
+      :initial="{ opacity: 0, y: 50 }"
+      :animate="isVisible ? { opacity: 1, y: 0 } : { opacity: 0, y: 50 }"
       :transition="{ duration: 0.6, ease: 'easeOut' }"
       class="text-center mb-10 sm:mb-14"
     >
@@ -24,10 +24,14 @@
           v-for="(category, index) in skillCategories"
           :key="category.title"
           :initial="{ opacity: 0, scale: 0.8, rotateY: -15 }"
-          :animate="{ opacity: 1, scale: 1, rotateY: 0 }"
+          :animate="
+            isVisible
+              ? { opacity: 1, scale: 1, rotateY: 0 }
+              : { opacity: 0, scale: 0.8, rotateY: -15 }
+          "
           :whileHover="{ scale: 1.05, rotateY: 5, backgroundColor: 'rgba(255, 255, 255, 0.12)' }"
           :transition="{ duration: 0.5, delay: index * 0.08, ease: [0.34, 1.56, 0.64, 1] }"
-          :style="{ opacity: 0, transformStyle: 'preserve-3d', perspective: 1000 }"
+          :style="{ transformStyle: 'preserve-3d', perspective: 1000 }"
           class="skill-card bg-white/5 border border-white/10 rounded-lg p-4 sm:p-6 hover:shadow-lg hover:shadow-blue-500/20 touch-manipulation cursor-pointer"
         >
           <h3
@@ -63,7 +67,9 @@
             v-for="(focus, index) in currentFocus"
             :key="focus.topic"
             :initial="{ opacity: 0, x: -100, scale: 0.9 }"
-            :animate="{ opacity: 1, x: 0, scale: 1 }"
+            :animate="
+              isVisible ? { opacity: 1, x: 0, scale: 1 } : { opacity: 0, x: -100, scale: 0.9 }
+            "
             :whileHover="{
               x: 10,
               scale: 1.02,
@@ -75,7 +81,6 @@
               delay: 0.3 + index * 0.12,
               ease: [0.25, 0.1, 0.25, 1]
             }"
-            :style="{ opacity: 0 }"
             class="focus-card bg-white/5 border border-white/10 rounded-lg p-4 sm:p-6 relative overflow-hidden touch-manipulation cursor-pointer"
           >
             <!-- Animated gradient background on hover -->
@@ -83,7 +88,7 @@
               :initial="{ opacity: 0 }"
               :whileHover="{ opacity: 1 }"
               :transition="{ duration: 0.3 }"
-              class="absolute inset-0 bg-gradient-to-r from-blue-500/10 via-purple-500/10 to-blue-500/10 pointer-events-none"
+              class="absolute inset-0 bg-linear-to-r from-blue-500/10 via-purple-500/10 to-blue-500/10 pointer-events-none"
               style="opacity: 0"
             />
             <div class="relative z-10">
@@ -100,8 +105,8 @@
     </section>
 
     <motion.section
-      :initial="{ opacity: 0, y: 30 }"
-      :animate="{ opacity: 1, y: 0 }"
+      :initial="{ opacity: 0, y: 50 }"
+      :animate="isVisible ? { opacity: 1, y: 0 } : { opacity: 0, y: 50 }"
       :transition="{ duration: 0.6, delay: 0.6, ease: 'easeOut' }"
       class="text-center"
     >
@@ -112,27 +117,30 @@
         </p>
 
         <div class="flex flex-col sm:flex-row gap-3 sm:gap-4 justify-center max-w-md mx-auto">
-          <a
-            href="/contact"
-            class="button bg-transparent text-white border border-solid border-[rgba(255, 255, 255, 0.3)] rounded-md py-3 px-6 text-sm w-full sm:w-auto text-center min-h-[44px] flex items-center justify-center touch-manipulation transition-all duration-300 ease hover:bg-white/10 hover:border-white/50"
+          <RouterLink
+            to="/contact"
+            class="button bg-transparent text-white border border-solid border-[rgba(255, 255, 255, 0.3)] rounded-md py-3 px-6 text-sm w-full sm:w-auto text-center min-h-11 flex items-center justify-center touch-manipulation transition-all duration-300 ease hover:bg-white/10 hover:border-white/50"
           >
             Get In Touch
-          </a>
-          <a
-            href="/#projects"
-            class="button bg-transparent text-white border border-solid border-[rgba(255, 255, 255, 0.3)] rounded-md py-3 px-6 text-sm w-full sm:w-auto text-center min-h-[44px] flex items-center justify-center touch-manipulation transition-all duration-300 ease hover:bg-white/10 hover:border-white/50"
+          </RouterLink>
+          <RouterLink
+            to="/#projects"
+            class="button bg-transparent text-white border border-solid border-[rgba(255, 255, 255, 0.3)] rounded-md py-3 px-6 text-sm w-full sm:w-auto text-center min-h-11 flex items-center justify-center touch-manipulation transition-all duration-300 ease hover:bg-white/10 hover:border-white/50"
           >
             View Projects
-          </a>
+          </RouterLink>
         </div>
       </div>
     </motion.section>
-  </main>
+  </div>
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue'
+import { RouterLink } from 'vue-router'
 import { motion } from 'motion-v'
+import { useScrollAnimation } from '@/composables/useScrollAnimation'
+
+const { elementRef, isVisible } = useScrollAnimation()
 
 interface SkillCategory {
   title: string
@@ -145,7 +153,7 @@ interface CurrentFocus {
   description: string
 }
 
-const skillCategories = ref<SkillCategory[]>([
+const skillCategories: SkillCategory[] = [
   {
     title: 'Frontend Development',
     icon: 'PiBrowsersFill',
@@ -156,46 +164,38 @@ const skillCategories = ref<SkillCategory[]>([
       'Tailwind CSS',
       'React',
       'Angular',
-      'Vue.js',
-    ],
+      'Vue.js'
+    ]
   },
   {
     title: 'Backend Development',
     icon: 'Fa6Server',
-    skills: ['Node.js', 'NestJS', 'Python', 'C++', 'C#'],
+    skills: ['Node.js', 'NestJS', 'Python', 'C++', 'C#']
   },
   {
     title: 'Database & Tools',
     icon: 'HiMiniWrenchScrewdriver',
-    skills: ['PostgreSQL', 'MongoDB', 'Firebase', 'Git & GitHub', 'Postman'],
-  },
-])
+    skills: ['PostgreSQL', 'MongoDB', 'Firebase', 'Git & GitHub', 'Postman']
+  }
+]
 
-const currentFocus = ref<CurrentFocus[]>([
+const currentFocus: CurrentFocus[] = [
   {
     topic: 'Cybersecurity Fundamentals',
-    description: 'Network security, ethical hacking, and security protocols',
+    description: 'Network security, ethical hacking, and security protocols'
   },
   {
     topic: 'JWT Token Authentication using NestJS',
-    description: 'Implementing secure user authentication using JWT',
+    description: 'Implementing secure user authentication using JWT'
   },
   {
     topic: 'New Web Development Frameworks',
-    description: 'Learning about Vue 3 and Svelte for more simple and efficient web apps',
-  },
-])
+    description: 'Learning about Vue 3 and Svelte for more simple and efficient web apps'
+  }
+]
 </script>
 
 <style scoped>
-/* Mobile-specific: disable hover transform effect */
-@media (max-width: 640px) {
-  .button:hover {
-    transform: none;
-  }
-}
-
-/* Skill cards enhanced styling */
 .skill-card {
   transform-style: preserve-3d;
   backface-visibility: hidden;
@@ -212,13 +212,10 @@ const currentFocus = ref<CurrentFocus[]>([
   inset: 0;
   border-radius: inherit;
   padding: 1px;
-  background: linear-gradient(
-    90deg,
-    transparent,
-    rgba(59, 130, 246, 0.5),
-    transparent
-  );
-  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  background: linear-gradient(90deg, transparent, rgba(59, 130, 246, 0.5), transparent);
+  -webkit-mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
   -webkit-mask-composite: xor;
   mask-composite: exclude;
   background-size: 200% 100%;
@@ -229,15 +226,6 @@ const currentFocus = ref<CurrentFocus[]>([
 
 .focus-card:hover::before {
   opacity: 1;
-}
-
-@keyframes shimmer {
-  0% {
-    background-position: -200% 0;
-  }
-  100% {
-    background-position: 200% 0;
-  }
 }
 
 /* Skill icon glow on hover */
