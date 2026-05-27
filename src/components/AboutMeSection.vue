@@ -1,3 +1,18 @@
+<script setup lang="ts">
+interface Interest {
+  id: number
+  name: string
+}
+
+const interests: Interest[] = [
+  { id: 1, name: 'Vue' },
+  { id: 2, name: 'Web Development' },
+  { id: 3, name: 'Cyber Security' },
+  { id: 4, name: 'Homelab Stuff' },
+  { id: 5, name: 'Open Source Alternatives to Everyday apps' },
+]
+</script>
+
 <template>
   <div class="text-white">
     <div class="space-y-4">
@@ -49,20 +64,3 @@
     </div>
   </div>
 </template>
-
-<script setup lang="ts">
-import { ref } from 'vue'
-
-interface Interest {
-  id: number
-  name: string
-}
-
-const interests = ref<Interest[]>([
-  { id: 1, name: 'Vue' },
-  { id: 2, name: 'Web Development' },
-  { id: 3, name: 'Cyber Security' },
-  { id: 4, name: 'Homelab Stuff' },
-  { id: 5, name: 'Open Source Alternatives to Everyday apps' },
-])
-</script>

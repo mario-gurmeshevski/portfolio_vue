@@ -1,14 +1,13 @@
 <template>
-  <main class="container mx-auto px-4 max-w-4xl">
+  <div ref="elementRef" class="container mx-auto px-4 max-w-4xl">
     <motion.section
-      :initial="{ opacity: 0 }"
-      :animate="{ opacity: 1 }"
+      :initial="{ opacity: 0, y: 50 }"
+      :animate="isVisible ? { opacity: 1, y: 0 } : { opacity: 0, y: 50 }"
       :transition="{ duration: 0.6 }"
-      :style="{ opacity: 0 }"
       class="text-center mb-10 sm:mb-14"
     >
       <h1
-        class="text-3xl sm:text-5xl md:text-6xl font-light text-white mb-4 bg-gradient-to-r from-white via-blue-50 to-white bg-clip-text"
+        class="text-3xl sm:text-5xl md:text-6xl font-light text-white mb-4 bg-linear-to-r from-white via-blue-50 to-white bg-clip-text"
       >
         Education & Courses
       </h1>
@@ -16,32 +15,30 @@
 
     <section>
       <motion.div
-        :initial="{ opacity: 0 }"
-        :animate="{ opacity: 1 }"
+        :initial="{ opacity: 0, y: 50 }"
+        :animate="isVisible ? { opacity: 1, y: 0 } : { opacity: 0, y: 50 }"
         :transition="{ duration: 0.5, delay: 0.1 }"
-        :style="{ opacity: 0 }"
         class="bg-white/5 border border-white/10 rounded-lg p-4 sm:p-6 backdrop-blur-sm"
       >
         <div class="space-y-4 sm:space-y-6">
           <motion.div
             v-for="(edu, index) in education"
             :key="index"
-            :initial="{ opacity: 0 }"
-            :animate="{ opacity: 1 }"
+            :initial="{ opacity: 0, x: -30 }"
+            :animate="isVisible ? { opacity: 1, x: 0 } : { opacity: 0, x: -30 }"
             :whileHover="{
               scale: 1.03,
               backgroundColor: 'rgba(255, 255, 255, 0.12)',
               borderColor: 'rgba(59, 130, 246, 0.5)',
-              boxShadow: '0 8px 30px rgba(59, 130, 246, 0.2)',
+              boxShadow: '0 8px 30px rgba(59, 130, 246, 0.2)'
             }"
             :transition="{
               duration: 0.5,
-              delay: 0.2 + index * 0.1,
+              delay: 0.2 + index * 0.1
             }"
-            :style="{ opacity: 0 }"
             class="edu-card flex flex-col sm:flex-row sm:items-center sm:justify-between rounded-lg p-3 sm:p-4 gap-2 sm:gap-0 cursor-pointer border border-transparent"
           >
-            <div class="flex-grow">
+            <div class="grow">
               <h3 class="text-base sm:text-lg font-medium text-white mb-1 sm:mb-2">
                 {{ edu.institution }}
               </h3>
@@ -61,22 +58,21 @@
           <motion.div
             v-for="(course, index) in courses"
             :key="index"
-            :initial="{ opacity: 0 }"
-            :animate="{ opacity: 1 }"
+            :initial="{ opacity: 0, x: -30 }"
+            :animate="isVisible ? { opacity: 1, x: 0 } : { opacity: 0, x: -30 }"
             :whileHover="{
               scale: 1.03,
               backgroundColor: 'rgba(255, 255, 255, 0.12)',
               borderColor: 'rgba(168, 85, 247, 0.5)',
-              boxShadow: '0 8px 30px rgba(168, 85, 247, 0.2)',
+              boxShadow: '0 8px 30px rgba(168, 85, 247, 0.2)'
             }"
             :transition="{
               duration: 0.5,
-              delay: 0.4 + index * 0.1,
+              delay: 0.4 + index * 0.1
             }"
-            :style="{ opacity: 0 }"
             class="course-card flex flex-col sm:flex-row sm:items-center sm:justify-between rounded-lg p-3 sm:p-4 gap-2 sm:gap-0 cursor-pointer border border-transparent"
           >
-            <div class="flex-grow">
+            <div class="grow">
               <h4 class="text-sm sm:text-base font-medium text-white mb-1 sm:mb-2">
                 {{ course.provider }}
               </h4>
@@ -91,12 +87,14 @@
         </div>
       </motion.div>
     </section>
-  </main>
+  </div>
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue'
 import { motion } from 'motion-v'
+import { useScrollAnimation } from '@/composables/useScrollAnimation'
+
+const { elementRef, isVisible } = useScrollAnimation()
 
 interface Education {
   institution: string
@@ -110,36 +108,36 @@ interface Course {
   year: string
 }
 
-const education = ref<Education[]>([
+const education: Education[] = [
   {
     institution: 'Faculty of Computer Science and Engineering',
     degree: 'Internet, Networks and Security',
-    duration: '2024 - Present',
+    duration: '2024 - Present'
   },
   {
     institution: 'High School Algoritam',
     degree: 'Human Sciences A',
-    duration: '2020 - 2024',
-  },
-])
+    duration: '2020 - 2024'
+  }
+]
 
-const courses = ref<Course[]>([
+const courses: Course[] = [
   {
     name: 'Full-Stack Web Development',
     provider: 'Qinshift',
-    year: '2022-2023',
+    year: '2022-2023'
   },
   {
     name: 'Basics of C++',
     provider: 'Semos',
-    year: '2018',
+    year: '2018'
   },
   {
     name: 'Basics of Html & Css',
     provider: 'Semos',
-    year: '2017',
-  },
-])
+    year: '2017'
+  }
+]
 </script>
 
 <style scoped>

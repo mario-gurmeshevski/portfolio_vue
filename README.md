@@ -32,7 +32,7 @@ src/
   main.ts         # App entry point
 ```
 
-## 📦 Setup
+## Setup
 
 ```bash
 # Install dependencies

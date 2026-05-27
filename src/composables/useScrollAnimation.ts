@@ -1,5 +1,4 @@
-import { ref, onMounted, onUnmounted, computed } from 'vue'
-import type { MotionProps } from 'motion-v'
+import { ref, onMounted, onUnmounted } from 'vue'
 
 export function useScrollAnimation() {
   const isVisible = ref(false)
@@ -30,15 +29,8 @@ export function useScrollAnimation() {
     observer?.disconnect()
   })
 
-  const motionProps = computed<MotionProps>(() => ({
-    initial: { opacity: 0, y: 50 },
-    animate: isVisible.value ? { opacity: 1, y: 0 } : { opacity: 0, y: 50 },
-    transition: { duration: 0.6, ease: 'easeOut' },
-  }))
-
   return {
     elementRef,
     isVisible,
-    motionProps,
   }
 }

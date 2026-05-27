@@ -1,14 +1,13 @@
 <template>
-  <main class="container mx-auto px-4 py-12 sm:py-16 max-w-6xl">
+  <div ref="elementRef" class="container mx-auto px-4 py-12 sm:py-16 max-w-6xl">
     <motion.section
-      :initial="{ opacity: 0 }"
-      :animate="{ opacity: 1 }"
+      :initial="{ opacity: 0, y: 50 }"
+      :animate="isVisible ? { opacity: 1, y: 0 } : { opacity: 0, y: 50 }"
       :transition="{ duration: 0.6 }"
-      :style="{ opacity: 0 }"
       class="text-center mb-10 sm:mb-14"
     >
       <h1
-        class="text-3xl sm:text-5xl md:text-6xl font-light text-white mb-4 bg-gradient-to-r from-white via-blue-50 to-white bg-clip-text"
+        class="text-3xl sm:text-5xl md:text-6xl font-light text-white mb-4 bg-linear-to-r from-white via-blue-50 to-white bg-clip-text"
       >
         Projects
       </h1>
@@ -22,19 +21,18 @@
         <motion.div
           v-for="(project, index) in projects"
           :key="project.id"
-          :initial="{ opacity: 0 }"
-          :animate="{ opacity: 1 }"
+          :initial="{ opacity: 0, y: 30 }"
+          :animate="isVisible ? { opacity: 1, y: 0 } : { opacity: 0, y: 30 }"
           :whileHover="{
             scale: 1.03,
             backgroundColor: 'rgba(255, 255, 255, 0.12)',
             borderColor: 'rgba(59, 130, 246, 0.5)',
-            boxShadow: '0 12px 40px rgba(59, 130, 246, 0.25)',
+            boxShadow: '0 12px 40px rgba(59, 130, 246, 0.25)'
           }"
           :transition="{
             duration: 0.5,
-            delay: 0.2 + index * 0.1,
+            delay: 0.2 + index * 0.1
           }"
-          :style="{ opacity: 0 }"
           class="project-card bg-white/5 border border-white/10 rounded-lg p-4 sm:p-6 flex flex-col touch-manipulation cursor-pointer backdrop-blur-sm"
           :aria-label="`Project: ${project.name}`"
         >
@@ -42,7 +40,7 @@
             {{ project.name }}
           </h3>
 
-          <div class="flex-grow">
+          <div class="grow">
             <p class="text-gray-300 mb-4 sm:mb-6 leading-relaxed text-sm">
               {{ project.description }}
             </p>
@@ -61,72 +59,119 @@
           <div class="flex flex-col sm:flex-row gap-2 sm:gap-3">
             <span
               v-if="project.status === ProjectStatus.DEPRECATED"
-              class="text-red-400 bg-red-500/10 border border-red-500/30 px-4 py-3 rounded-lg font-medium text-center cursor-not-allowed text-sm min-h-[44px] flex items-center justify-center"
+              class="text-red-400 bg-red-500/10 border border-red-500/30 px-4 py-3 rounded-lg font-medium text-center cursor-not-allowed text-sm min-h-11 flex items-center justify-center"
             >
               Deprecated
             </span>
 
             <span
               v-else-if="project.status === ProjectStatus.COMING_SOON"
-              class="pointer-events-none opacity-50 bg-blue-500/10 border border-blue-500/30 text-blue-300 px-4 py-3 rounded-lg font-medium text-center text-sm min-h-[44px] flex items-center justify-center"
+              class="pointer-events-none opacity-50 bg-blue-500/10 border border-blue-500/30 text-blue-300 px-4 py-3 rounded-lg font-medium text-center text-sm min-h-11 flex items-center justify-center"
             >
               Coming Soon
             </span>
 
             <span
               v-else-if="project.status === ProjectStatus.MOCK_UP"
-              class="pointer-events-none opacity-70 bg-purple-500/10 border border-purple-500/30 text-purple-300 px-4 py-3 rounded-lg font-medium text-center text-sm min-h-[44px] flex items-center justify-center"
+              class="pointer-events-none opacity-70 bg-purple-500/10 border border-purple-500/30 text-purple-300 px-4 py-3 rounded-lg font-medium text-center text-sm min-h-11 items-center justify-center"
             >
               Mock Up
             </span>
+
+            <a
+              v-else-if="project.status === ProjectStatus.INSTALL"
+              :href="
+                apkDownloadUrl ??
+                'https://github.com/mario-gurmeshevski/multi_game_dashboard/releases/latest'
+              "
+              rel="noopener noreferrer"
+              aria-label="Install latest version of OS Logic"
+              class="bg-green-500/10 border border-green-500/30 hover:bg-green-500/20 text-green-300 hover:text-green-200 px-4 py-3 rounded-lg font-medium transition-all duration-200 text-center text-sm hover:border-green-400/50 min-h-11 flex items-center justify-center touch-manipulation"
+              target="_blank"
+            >
+              {{ apkDownloadUrl ? 'Install' : 'Install (GitHub)' }}
+            </a>
 
             <a
               v-else
               :href="project.liveUrl"
               rel="noopener noreferrer"
               :aria-label="`View live demo of ${project.name}`"
-              class="bg-blue-500/10 border border-blue-500/30 hover:bg-blue-500/20 text-blue-300 hover:text-blue-200 px-4 py-3 rounded-lg font-medium transition-all duration-200 text-center text-sm hover:border-blue-400/50 min-h-[44px] flex items-center justify-center touch-manipulation"
+              class="bg-blue-500/10 border border-blue-500/30 hover:bg-blue-500/20 text-blue-300 hover:text-blue-200 px-4 py-3 rounded-lg font-medium transition-all duration-200 text-center text-sm hover:border-blue-400/50 min-h-11 flex items-center justify-center touch-manipulation"
               target="_blank"
             >
               Live Demo
             </a>
 
             <a
+              v-if="project.githubUrl !== '#'"
               :href="project.githubUrl"
               rel="noopener noreferrer"
               :aria-label="`View GitHub repository for ${project.name}`"
-              :class="
-                project.githubUrl === '#'
-                  ? 'pointer-events-none opacity-50'
-                  : 'hover:bg-white/10 hover:border-white/30'
-              "
-              class="bg-white/5 border border-white/20 text-gray-300 hover:text-white px-4 py-3 rounded-lg font-medium transition-all duration-200 text-center text-sm min-h-[44px] flex items-center justify-center touch-manipulation"
+              class="bg-white/5 border border-white/20 text-gray-300 hover:text-white hover:bg-white/10 hover:border-white/30 px-4 py-3 rounded-lg font-medium transition-all duration-200 text-center text-sm min-h-11 flex items-center justify-center touch-manipulation"
               target="_blank"
             >
               GitHub
             </a>
+            <span
+              v-else
+              class="pointer-events-none opacity-50 bg-white/5 border border-white/20 text-gray-300 px-4 py-3 rounded-lg font-medium text-center text-sm min-h-11 flex items-center justify-center"
+            >
+              GitHub
+            </span>
           </div>
         </motion.div>
       </div>
     </section>
-  </main>
+  </div>
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue'
+import { ref, onMounted, onUnmounted } from 'vue'
 import { motion } from 'motion-v'
+import { useScrollAnimation } from '@/composables/useScrollAnimation'
+
+const { elementRef, isVisible } = useScrollAnimation()
+
+const scrollIntoView = () => {
+  elementRef.value?.scrollIntoView({ behavior: 'smooth' })
+}
+
+defineExpose({ scrollIntoView })
 
 enum ProjectStatus {
   LIVE = 'live',
   DEPRECATED = 'deprecated',
   COMING_SOON = 'coming_soon',
   MOCK_UP = 'mock_up',
+  INSTALL = 'install'
 }
+
+const apkDownloadUrl = ref<string | null>(null)
+let abortController: AbortController | null = null
+
+onMounted(async () => {
+  abortController = new AbortController()
+  try {
+    const res = await fetch(
+      'https://api.github.com/repos/mario-gurmeshevski/multi_game_dashboard/releases/latest',
+      { signal: abortController.signal }
+    )
+    const data = await res.json()
+    const apk = data.assets?.find((asset: { name: string }) => asset.name.endsWith('.apk'))
+    if (apk) apkDownloadUrl.value = apk.browser_download_url
+  } catch {
+    apkDownloadUrl.value = null
+  }
+})
+
+onUnmounted(() => {
+  abortController?.abort()
+})
 
 interface Project {
   id: number
   name: string
-  type: string
   description: string
   techStack: string[]
   liveUrl: string
@@ -134,72 +179,66 @@ interface Project {
   status: ProjectStatus
 }
 
-const projects = ref<Project[]>([
+const projects: Project[] = [
   {
     id: 1,
     name: 'E-commerce Honey Store',
-    type: 'site',
     description:
       'Online store website built with React(Vite), Tailwind CSS, Nest JS and PostgreSQL database. Backend repository is private, but frontend is available for review.',
     techStack: ['React', 'Vite', 'Tailwind CSS', 'Nest JS', 'PostgreSQL'],
     liveUrl: 'https://e-commerce-mario-gurmeshevski.vercel.app/',
     githubUrl: 'https://github.com/mario-gurmeshevski/e_commerce_project',
-    status: ProjectStatus.LIVE,
+    status: ProjectStatus.LIVE
   },
   {
     id: 2,
     name: 'Portfolio Website',
-    type: 'site',
     description: 'Responsive portfolio website built with Vue, Tailwind CSS and Vite.',
     techStack: ['Vue', 'Vite', 'Tailwind CSS'],
     liveUrl: 'https://gurmeshevskimario.com/',
     githubUrl: 'https://github.com/mario-gurmeshevski/portfolio-vue',
-    status: ProjectStatus.LIVE,
+    status: ProjectStatus.LIVE
   },
   {
     id: 3,
     name: 'Personal Website(Old)',
-    type: 'site',
     description: 'Responsive personal website built with HTML, CSS, JavaScript and Tailwind CSS.',
     techStack: ['HTML5', 'CSS3', 'JavaScript', 'Tailwind CSS'],
     liveUrl: 'https://mario-gurmeshevski.github.io/portfolio-basic/',
     githubUrl: 'https://github.com/mario-gurmeshevski/portfolio-basic',
-    status: ProjectStatus.LIVE,
+    status: ProjectStatus.LIVE
   },
   {
     id: 4,
-    name: 'Eco City Site',
-    type: 'site',
+    name: 'OS Logic',
     description:
-      'An eco-friendly city application promoting sustainable transportation through walking and cycling instead of driving, while encouraging recycling habits.',
-    techStack: ['React', 'Vite', 'Tailwind CSS'],
+      'An educational Android game app that teaches operating system CPU scheduling algorithms and boolean logic gates through interactive puzzles',
+    techStack: ['Java', 'SQLite'],
     liveUrl: '#',
-    githubUrl: 'https://github.com/mario-gurmeshevski/eco_city_site',
-    status: ProjectStatus.MOCK_UP,
+    githubUrl: 'https://github.com/mario-gurmeshevski/multi_game_dashboard',
+    status: ProjectStatus.INSTALL
   },
   {
     id: 5,
     name: 'Taste & Learn',
-    type: 'site',
     description:
       'An interactive video quiz application where users watch synchronized video content and answer timed questions. ',
     techStack: ['React', 'Vite', 'Tailwind CSS'],
     liveUrl: 'https://tasteandlearn.vercel.app',
     githubUrl: 'https://github.com/mario-gurmeshevski/taste_and_learn',
-    status: ProjectStatus.LIVE,
+    status: ProjectStatus.LIVE
   },
   {
     id: 6,
     name: 'Crypto Alert Tool',
-    type: 'tool',
     description:
       'Telegram bot for tracking cryptocurrency portfolios and market data with real-time updates and notifications.',
     techStack: ['Python', 'Selenium'],
     liveUrl: 'Deprecated',
     githubUrl: 'https://github.com/mario-gurmeshevski/crypto-telegram-bot',
-    status: ProjectStatus.DEPRECATED,
-  },
-])
+    status: ProjectStatus.DEPRECATED
+  }
+]
 </script>
 
 <style scoped>
