@@ -1,12 +1,20 @@
 <template>
   <div ref="elementRef" class="container mx-auto px-4 py-12 sm:py-16 max-w-6xl">
     <motion.section
-      :initial="{ opacity: 0, y: 50 }"
-      :animate="isVisible ? { opacity: 1, y: 0 } : { opacity: 0, y: 50 }"
+      :initial="reducedMotion ? false : { opacity: 0, y: 50 }"
+      :animate="
+        reducedMotion
+          ? { opacity: 1, y: 0 }
+          : isVisible
+            ? { opacity: 1, y: 0 }
+            : { opacity: 0, y: 50 }
+      "
       :transition="{ duration: 0.6 }"
       class="text-center mb-10 sm:mb-14"
+      aria-labelledby="projects-heading"
     >
       <h1
+        id="projects-heading"
         class="text-3xl sm:text-5xl md:text-6xl font-light text-white mb-4 bg-linear-to-r from-white via-blue-50 to-white bg-clip-text"
       >
         Projects
@@ -16,23 +24,32 @@
       </p>
     </motion.section>
 
-    <section>
-      <div id="projects" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
+    <section aria-labelledby="projects-grid-heading">
+      <h2 id="projects-grid-heading" class="sr-only">Project Gallery</h2>
+      <div
+        id="projects"
+        class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8 items-stretch"
+      >
         <motion.div
           v-for="(project, index) in projects"
           :key="project.id"
-          :initial="{ opacity: 0, y: 30 }"
-          :animate="isVisible ? { opacity: 1, y: 0 } : { opacity: 0, y: 30 }"
+          ref="cardRefs"
+          :initial="reducedMotion ? false : { opacity: 0, y: 30 }"
+          :animate="
+            reducedMotion
+              ? { opacity: 1, y: 0 }
+              : isVisible
+                ? { opacity: 1, y: 0 }
+                : { opacity: 0, y: 30 }
+          "
           :whileHover="{
             scale: 1.03,
             backgroundColor: 'rgba(255, 255, 255, 0.12)',
             borderColor: 'rgba(59, 130, 246, 0.5)',
             boxShadow: '0 12px 40px rgba(59, 130, 246, 0.25)'
           }"
-          :transition="{
-            duration: 0.5,
-            delay: 0.2 + index * 0.1
-          }"
+          :transition="isVisible ? { duration: 0.2 } : { duration: 0.5, delay: 0.2 + index * 0.1 }"
+          :style="cardHeight ? { height: cardHeight + 'px' } : undefined"
           class="project-card bg-white/5 border border-white/10 rounded-lg p-4 sm:p-6 flex flex-col touch-manipulation cursor-pointer backdrop-blur-sm"
           :aria-label="`Project: ${project.name}`"
         >
@@ -73,7 +90,7 @@
 
             <span
               v-else-if="project.status === ProjectStatus.MOCK_UP"
-              class="pointer-events-none opacity-70 bg-purple-500/10 border border-purple-500/30 text-purple-300 px-4 py-3 rounded-lg font-medium text-center text-sm min-h-11 items-center justify-center"
+              class="pointer-events-none opacity-70 bg-purple-500/10 border border-purple-500/30 text-purple-300 px-4 py-3 rounded-lg font-medium text-center text-sm min-h-11 flex items-center justify-center"
             >
               Mock Up
             </span>
@@ -117,7 +134,7 @@
               v-else
               class="pointer-events-none opacity-50 bg-white/5 border border-white/20 text-gray-300 px-4 py-3 rounded-lg font-medium text-center text-sm min-h-11 flex items-center justify-center"
             >
-              GitHub
+              GitHub<span class="sr-only"> (repository not available)</span>
             </span>
           </div>
         </motion.div>
@@ -127,11 +144,29 @@
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted, onUnmounted } from 'vue'
+import { ref, onMounted, onUnmounted, nextTick, type ComponentPublicInstance } from 'vue'
 import { motion } from 'motion-v'
 import { useScrollAnimation } from '@/composables/useScrollAnimation'
+import { usePrefersReducedMotion } from '@/composables/usePrefersReducedMotion'
 
 const { elementRef, isVisible } = useScrollAnimation()
+const reducedMotion = usePrefersReducedMotion()
+
+const cardRefs = ref<ComponentPublicInstance[]>([])
+const cardHeight = ref<number>(0)
+
+let resizeObserver: ResizeObserver | null = null
+
+const getCardEl = (instance: ComponentPublicInstance | null | undefined): HTMLElement | null => {
+  const el = instance?.$el
+  return el instanceof HTMLElement ? el : null
+}
+
+const measureCards = (): void => {
+  const heights = cardRefs.value.map(getCardEl).map((el) => el?.offsetHeight ?? 0)
+  const tallest = Math.max(...heights, 0)
+  if (tallest > 0) cardHeight.value = tallest
+}
 
 const scrollIntoView = () => {
   elementRef.value?.scrollIntoView({ behavior: 'smooth' })
@@ -163,10 +198,25 @@ onMounted(async () => {
   } catch {
     apkDownloadUrl.value = null
   }
+
+  nextTick(() => {
+    measureCards()
+    if (typeof ResizeObserver !== 'undefined') {
+      resizeObserver = new ResizeObserver(() => measureCards())
+      cardRefs.value.map(getCardEl).forEach((el) => {
+        if (el) resizeObserver?.observe(el)
+      })
+    }
+  })
+  if (document.fonts?.ready) document.fonts.ready.then(measureCards).catch(() => {})
+  window.addEventListener('resize', measureCards)
 })
 
 onUnmounted(() => {
   abortController?.abort()
+  resizeObserver?.disconnect()
+  resizeObserver = null
+  window.removeEventListener('resize', measureCards)
 })
 
 interface Project {
@@ -195,7 +245,7 @@ const projects: Project[] = [
     name: 'Portfolio Website',
     description: 'Responsive portfolio website built with Vue, Tailwind CSS and Vite.',
     techStack: ['Vue', 'Vite', 'Tailwind CSS'],
-    liveUrl: 'https://gurmeshevskimario.com/',
+    liveUrl: 'https://mariogurmesevski.com/',
     githubUrl: 'https://github.com/mario-gurmeshevski/portfolio-vue',
     status: ProjectStatus.LIVE
   },
@@ -237,6 +287,16 @@ const projects: Project[] = [
     liveUrl: 'Deprecated',
     githubUrl: 'https://github.com/mario-gurmeshevski/crypto-telegram-bot',
     status: ProjectStatus.DEPRECATED
+  },
+  {
+    id: 7,
+    name: 'Inbox Lens',
+    description:
+      'Self-hosted email monitoring dashboard that fetches Gmail via IMAP, caches messages in SQLite, and tags them with keyword-based priority levels in real time.',
+    techStack: ['Python', 'FastAPI', 'SQLite', 'Docker'],
+    liveUrl: '#',
+    githubUrl: 'https://github.com/mario-gurmeshevski/inbox_lens',
+    status: ProjectStatus.COMING_SOON
   }
 ]
 </script>

@@ -12,34 +12,34 @@ const router = createRouter({
       name: 'home',
       component: HomeView,
       meta: {
-        title: 'Mario Gurmeshevski - Home',
-      },
+        title: 'Mario Gurmeshevski - Home'
+      }
     },
     {
       path: '/skills',
       name: 'skills',
       component: SkillsView,
       meta: {
-        title: 'Mario Gurmeshevski - Skills',
-      },
+        title: 'Mario Gurmeshevski - Skills'
+      }
     },
     {
       path: '/contact',
       name: 'contact',
       component: ContactView,
       meta: {
-        title: 'Mario Gurmeshevski - Contact',
-      },
+        title: 'Mario Gurmeshevski - Contact'
+      }
     },
     {
       path: '/:pathMatch(.*)*',
       name: 'not-found',
       component: NotFoundView,
       meta: {
-        title: '404 - Page Not Found',
-      },
-    },
-  ],
+        title: '404 - Page Not Found'
+      }
+    }
+  ]
 })
 
 router.beforeEach((to, from, next) => {

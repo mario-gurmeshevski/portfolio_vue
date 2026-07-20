@@ -1,8 +1,17 @@
 <script setup lang="ts">
+import { ref, provide } from 'vue'
 import { RouterView } from 'vue-router'
 import AboutMeSidebar from '@/components/AboutMeSidebar.vue'
 import NavBar from '@/components/NavBar.vue'
 import FooterSection from '@/components/FooterSection.vue'
+
+const scrollContainer = ref<HTMLElement | null>(null)
+const setScrollLock = (locked: boolean): void => {
+  if (scrollContainer.value) {
+    scrollContainer.value.style.overflow = locked ? 'hidden' : ''
+  }
+}
+provide('setScrollLock', setScrollLock)
 </script>
 
 <template>
@@ -11,9 +20,9 @@ import FooterSection from '@/components/FooterSection.vue'
       class="bg text-white flex flex-col min-h-screen relative w-full bg-slate-950 overflow-x-hidden"
     >
       <AboutMeSidebar />
-      <div class="flex-1 overflow-y-auto flex flex-col">
+      <div ref="scrollContainer" class="flex-1 overflow-y-auto flex flex-col">
         <NavBar />
-        <main class="flex-1">
+        <main id="main-content" tabindex="-1" class="flex-1 focus:outline-none">
           <RouterView />
         </main>
         <FooterSection />
@@ -71,6 +80,4 @@ import FooterSection from '@/components/FooterSection.vue'
       linear-gradient(rgba(255, 255, 255, 0.08) 0.5px, transparent 0.7px);
   }
 }
-
-
 </style>

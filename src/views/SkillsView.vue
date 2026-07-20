@@ -1,12 +1,22 @@
 <template>
   <div ref="elementRef" class="container mx-auto px-4 py-8 sm:py-12 lg:py-16 max-w-4xl">
     <motion.section
-      :initial="{ opacity: 0, y: 50 }"
-      :animate="isVisible ? { opacity: 1, y: 0 } : { opacity: 0, y: 50 }"
+      :initial="reducedMotion ? false : { opacity: 0, y: 50 }"
+      :animate="
+        reducedMotion
+          ? { opacity: 1, y: 0 }
+          : isVisible
+            ? { opacity: 1, y: 0 }
+            : { opacity: 0, y: 50 }
+      "
       :transition="{ duration: 0.6, ease: 'easeOut' }"
       class="text-center mb-10 sm:mb-14"
+      aria-labelledby="skills-heading"
     >
-      <h1 class="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-light text-white mb-4">
+      <h1
+        id="skills-heading"
+        class="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-light text-white mb-4"
+      >
         Skills
       </h1>
       <p class="text-base sm:text-lg text-gray-400 max-w-2xl mx-auto px-2">
@@ -14,8 +24,11 @@
       </p>
     </motion.section>
 
-    <section class="mb-16 sm:mb-20">
-      <h2 class="text-xl sm:text-2xl font-light text-white mb-8 sm:mb-12 text-center">
+    <section aria-labelledby="technical-skills-heading" class="mb-16 sm:mb-20">
+      <h2
+        id="technical-skills-heading"
+        class="text-xl sm:text-2xl font-light text-white mb-8 sm:mb-12 text-center"
+      >
         Technical Skills
       </h2>
 
@@ -23,11 +36,13 @@
         <motion.div
           v-for="(category, index) in skillCategories"
           :key="category.title"
-          :initial="{ opacity: 0, scale: 0.8, rotateY: -15 }"
+          :initial="reducedMotion ? false : { opacity: 0, scale: 0.8, rotateY: -15 }"
           :animate="
-            isVisible
+            reducedMotion
               ? { opacity: 1, scale: 1, rotateY: 0 }
-              : { opacity: 0, scale: 0.8, rotateY: -15 }
+              : isVisible
+                ? { opacity: 1, scale: 1, rotateY: 0 }
+                : { opacity: 0, scale: 0.8, rotateY: -15 }
           "
           :whileHover="{ scale: 1.05, rotateY: 5, backgroundColor: 'rgba(255, 255, 255, 0.12)' }"
           :transition="{ duration: 0.5, delay: index * 0.08, ease: [0.34, 1.56, 0.64, 1] }"
@@ -40,6 +55,7 @@
             <component
               :is="category.icon"
               class="w-4 h-4 sm:w-5 sm:h-5 mr-2 sm:mr-3 text-gray-400"
+              aria-hidden="true"
             />
             {{ category.title }}
           </h3>
@@ -56,8 +72,11 @@
       </div>
     </section>
 
-    <section class="mb-16 sm:mb-20">
-      <h2 class="text-xl sm:text-2xl font-light text-white mb-8 sm:mb-12 text-center">
+    <section aria-labelledby="currently-learning-heading" class="mb-16 sm:mb-20">
+      <h2
+        id="currently-learning-heading"
+        class="text-xl sm:text-2xl font-light text-white mb-8 sm:mb-12 text-center"
+      >
         Currently Learning
       </h2>
 
@@ -66,9 +85,13 @@
           <motion.div
             v-for="(focus, index) in currentFocus"
             :key="focus.topic"
-            :initial="{ opacity: 0, x: -100, scale: 0.9 }"
+            :initial="reducedMotion ? false : { opacity: 0, x: -100, scale: 0.9 }"
             :animate="
-              isVisible ? { opacity: 1, x: 0, scale: 1 } : { opacity: 0, x: -100, scale: 0.9 }
+              reducedMotion
+                ? { opacity: 1, x: 0, scale: 1 }
+                : isVisible
+                  ? { opacity: 1, x: 0, scale: 1 }
+                  : { opacity: 0, x: -100, scale: 0.9 }
             "
             :whileHover="{
               x: 10,
@@ -90,6 +113,7 @@
               :transition="{ duration: 0.3 }"
               class="absolute inset-0 bg-linear-to-r from-blue-500/10 via-purple-500/10 to-blue-500/10 pointer-events-none"
               style="opacity: 0"
+              aria-hidden="true"
             />
             <div class="relative z-10">
               <h4 class="text-sm sm:text-base font-medium text-white mb-2 text-center sm:text-left">
@@ -105,13 +129,22 @@
     </section>
 
     <motion.section
-      :initial="{ opacity: 0, y: 50 }"
-      :animate="isVisible ? { opacity: 1, y: 0 } : { opacity: 0, y: 50 }"
+      :initial="reducedMotion ? false : { opacity: 0, y: 50 }"
+      :animate="
+        reducedMotion
+          ? { opacity: 1, y: 0 }
+          : isVisible
+            ? { opacity: 1, y: 0 }
+            : { opacity: 0, y: 50 }
+      "
       :transition="{ duration: 0.6, delay: 0.6, ease: 'easeOut' }"
       class="text-center"
+      aria-labelledby="work-together-heading"
     >
       <div class="max-w-xl mx-auto px-2">
-        <h3 class="text-xl sm:text-2xl font-light text-white mb-4">Let's Work Together</h3>
+        <h3 id="work-together-heading" class="text-xl sm:text-2xl font-light text-white mb-4">
+          Let's Work Together
+        </h3>
         <p class="text-gray-400 mb-6 sm:mb-8 text-sm sm:text-base">
           I'm always open for collaborations or any ideas for my next project.
         </p>
@@ -139,8 +172,10 @@
 import { RouterLink } from 'vue-router'
 import { motion } from 'motion-v'
 import { useScrollAnimation } from '@/composables/useScrollAnimation'
+import { usePrefersReducedMotion } from '@/composables/usePrefersReducedMotion'
 
 const { elementRef, isVisible } = useScrollAnimation()
+const reducedMotion = usePrefersReducedMotion()
 
 interface SkillCategory {
   title: string
@@ -217,6 +252,9 @@ const currentFocus: CurrentFocus[] = [
     linear-gradient(#fff 0 0) content-box,
     linear-gradient(#fff 0 0);
   -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
   mask-composite: exclude;
   background-size: 200% 100%;
   animation: shimmer 3s infinite;

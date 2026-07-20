@@ -9,22 +9,23 @@ const interests: Interest[] = [
   { id: 2, name: 'Web Development' },
   { id: 3, name: 'Cyber Security' },
   { id: 4, name: 'Homelab Stuff' },
-  { id: 5, name: 'Open Source Alternatives to Everyday apps' },
+  { id: 5, name: 'Open Source Alternatives to Everyday apps' }
 ]
 </script>
 
 <template>
   <div class="text-white">
-    <div class="space-y-4">
+    <section aria-labelledby="about-heading" class="space-y-4">
       <div class="flex items-center space-x-4">
         <div
           class="w-16 h-16 min-w-16 max-w-16 min-h-16 max-h-16 bg-sky-600 rounded-full flex items-center justify-center"
+          aria-hidden="true"
         >
           <span class="text-2xl font-bold">MG</span>
         </div>
 
         <div>
-          <h3 class="text-xl font-semibold">Mario Gurmeshevski</h3>
+          <h3 id="about-heading" class="text-xl font-semibold">Mario Gurmeshevski</h3>
           <p class="text-gray-400">Developer & Computer Enthusiast</p>
         </div>
       </div>
@@ -56,11 +57,11 @@ const interests: Interest[] = [
         <div>
           <h4 class="font-semibold text-sky-400 mb-2">Location</h4>
           <div class="flex items-center space-x-2">
-            <Fa6LocationDot class="w-6 h-6 text-sky-400" />
+            <Fa6LocationDot class="w-6 h-6 text-sky-400" aria-hidden="true" />
             <span class="text-white text-sm font-bold">Skopje, Macedonia</span>
           </div>
         </div>
       </div>
-    </div>
+    </section>
   </div>
 </template>

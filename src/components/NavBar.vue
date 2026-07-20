@@ -1,9 +1,10 @@
 <script setup lang="ts">
 import { RouterLink } from 'vue-router'
+
 const navItems = [
   { to: '/', text: 'Home' },
   { to: '/skills', text: 'Skills' },
-  { to: '/contact', text: 'Contact' },
+  { to: '/contact', text: 'Contact' }
 ]
 </script>
 
@@ -11,6 +12,7 @@ const navItems = [
   <header>
     <div>
       <nav
+        aria-label="Main navigation"
         class="flex text-center justify-center gap-4 sm:gap-8 md:gap-20 text-lg sm:text-xl md:text-2xl pt-4 tracking-wide sm:tracking-widest px-4"
       >
         <RouterLink
