@@ -17,7 +17,7 @@ const currentYear = new Date().getFullYear()
             class="text-gray-400 hover:text-white transition-colors duration-300 p-2 rounded-lg hover:bg-white/5 touch-manipulation"
             aria-label="Mario Gurmeshevski on GitHub"
           >
-            <SiGithub class="w-6 h-6 sm:w-8 sm:h-8" />
+            <SiGithub class="w-6 h-6 sm:w-8 sm:h-8" aria-hidden="true" />
           </a>
           <a
             href="https://www.linkedin.com/in/mario-gurmeshevski-372644291"
@@ -26,7 +26,7 @@ const currentYear = new Date().getFullYear()
             class="text-gray-400 hover:text-white transition-colors duration-300 p-2 rounded-lg hover:bg-white/5 touch-manipulation"
             aria-label="Mario Gurmeshevski on LinkedIn"
           >
-            <SiLinkedin class="w-6 h-6 sm:w-8 sm:h-8" />
+            <SiLinkedin class="w-6 h-6 sm:w-8 sm:h-8" aria-hidden="true" />
           </a>
         </div>
       </div>

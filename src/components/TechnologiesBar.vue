@@ -1,34 +1,45 @@
 <template>
-  <div class="max-w-150 mx-auto overflow-hidden">
+  <div class="max-w-150 mx-auto" :class="reducedMotion ? '' : 'overflow-hidden'">
     <section
       ref="techBarRef"
-      class="tech-bar w-max flex overflow-hidden whitespace-nowrap"
-      @mouseenter="pauseAnimation"
-      @mouseleave="resumeAnimation"
+      role="group"
+      aria-label="Technology showcase"
+      :class="
+        reducedMotion
+          ? 'flex flex-wrap justify-center gap-x-4 gap-y-2 pb-5'
+          : 'tech-bar w-max flex overflow-hidden whitespace-nowrap'
+      "
     >
       <motion.div
-        class="tech-item inline-block mb-9 mr-6 mt-1 relative shrink-0"
+        class="tech-item relative shrink-0"
+        :class="reducedMotion ? '' : 'inline-block mb-9 mr-6 mt-1'"
         v-for="technology in technologies"
         :key="technology.id"
-        :initial="{ opacity: 0, scale: 0, rotate: -180 }"
+        :initial="reducedMotion ? false : { opacity: 0, scale: 0, rotate: -180 }"
         :animate="{ opacity: 1, scale: 1, rotate: 0 }"
         :transition="{
           duration: 0.6,
           delay: technology.id * 0.03,
           ease: [0.34, 1.56, 0.64, 1]
         }"
-        :style="{ opacity: 0 }"
+        :style="reducedMotion ? undefined : { opacity: 0 }"
+        @mouseenter="pauseAnimation"
+        @mouseleave="resumeAnimation"
       >
         <TechItemContent :technology="technology" />
       </motion.div>
 
-      <div
-        class="tech-item inline-block mb-8 mr-6 relative shrink-0 mt-0.75"
-        v-for="technology in technologies"
-        :key="'dup-' + technology.id"
-      >
-        <TechItemContent :technology="technology" />
-      </div>
+      <template v-if="!reducedMotion">
+        <div
+          class="tech-item inline-block mb-8 mr-6 relative shrink-0 mt-0.75"
+          v-for="technology in technologies"
+          :key="'dup-' + technology.id"
+          @mouseenter="pauseAnimation"
+          @mouseleave="resumeAnimation"
+        >
+          <TechItemContent :technology="technology" />
+        </div>
+      </template>
     </section>
   </div>
 </template>
@@ -37,6 +48,9 @@
 import { ref, onMounted, onUnmounted } from 'vue'
 import { animate, motion } from 'motion-v'
 import TechItemContent from '@/components/TechItemContent.vue'
+import { usePrefersReducedMotion } from '@/composables/usePrefersReducedMotion'
+
+const reducedMotion = usePrefersReducedMotion()
 
 interface Technology {
   id: number
@@ -73,27 +87,29 @@ let visibilityObserver: IntersectionObserver | null = null
 
 onMounted(() => {
   if (techBarRef.value) {
-    animationControl = animate(
-      techBarRef.value as HTMLElement,
-      { x: ['0%', '-50%'] },
-      {
-        duration: 40,
-        repeat: Infinity,
-        ease: 'linear'
-      }
-    )
-
-    visibilityObserver = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
-          animationControl?.play()
-        } else {
-          animationControl?.pause()
+    if (!reducedMotion.value) {
+      animationControl = animate(
+        techBarRef.value as HTMLElement,
+        { x: ['0%', '-50%'] },
+        {
+          duration: 40,
+          repeat: Infinity,
+          ease: 'linear'
         }
-      },
-      { threshold: 0 }
-    )
-    visibilityObserver.observe(techBarRef.value)
+      )
+
+      visibilityObserver = new IntersectionObserver(
+        ([entry]) => {
+          if (entry.isIntersecting) {
+            animationControl?.play()
+          } else {
+            animationControl?.pause()
+          }
+        },
+        { threshold: 0 }
+      )
+      visibilityObserver.observe(techBarRef.value)
+    }
   }
 })
 
@@ -115,22 +131,22 @@ const resumeAnimation = (): void => {
 </script>
 
 <style scoped>
-.tech-icon {
+.tech-item :deep(.tech-icon) {
   filter: drop-shadow(0 0 0px var(--hover-color));
   transition: all 0.3s ease;
 }
 
-.tech-icon:hover {
+.tech-item :deep(.tech-icon:hover) {
   color: var(--hover-color);
   filter: drop-shadow(0 0 3px var(--hover-color));
 }
 
-.tech-item:hover .tech-icon {
+.tech-item:hover :deep(.tech-icon) {
   opacity: 1;
   scale: 1.25;
 }
 
-.tech-item:hover .tech-label {
+.tech-item:hover :deep(.tech-label) {
   opacity: 1;
   translate: 0 0;
 }
@@ -155,5 +171,11 @@ const resumeAnimation = (): void => {
 
 .tech-item:hover {
   animation: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tech-item {
+    animation: none;
+  }
 }
 </style>

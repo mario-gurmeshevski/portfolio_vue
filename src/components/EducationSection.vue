@@ -1,42 +1,62 @@
 <template>
   <div ref="elementRef" class="container mx-auto px-4 max-w-4xl">
     <motion.section
-      :initial="{ opacity: 0, y: 50 }"
-      :animate="isVisible ? { opacity: 1, y: 0 } : { opacity: 0, y: 50 }"
+      :initial="reducedMotion ? false : { opacity: 0, y: 50 }"
+      :animate="
+        reducedMotion
+          ? { opacity: 1, y: 0 }
+          : isVisible
+            ? { opacity: 1, y: 0 }
+            : { opacity: 0, y: 50 }
+      "
       :transition="{ duration: 0.6 }"
       class="text-center mb-10 sm:mb-14"
+      aria-labelledby="education-heading"
     >
       <h1
+        id="education-heading"
         class="text-3xl sm:text-5xl md:text-6xl font-light text-white mb-4 bg-linear-to-r from-white via-blue-50 to-white bg-clip-text"
       >
         Education & Courses
       </h1>
     </motion.section>
 
-    <section>
+    <section aria-labelledby="formal-education-heading">
       <motion.div
-        :initial="{ opacity: 0, y: 50 }"
-        :animate="isVisible ? { opacity: 1, y: 0 } : { opacity: 0, y: 50 }"
+        :initial="reducedMotion ? false : { opacity: 0, y: 50 }"
+        :animate="
+          reducedMotion
+            ? { opacity: 1, y: 0 }
+            : isVisible
+              ? { opacity: 1, y: 0 }
+              : { opacity: 0, y: 50 }
+        "
         :transition="{ duration: 0.5, delay: 0.1 }"
         class="bg-white/5 border border-white/10 rounded-lg p-4 sm:p-6 backdrop-blur-sm"
       >
+        <h2 id="formal-education-heading" class="sr-only">Formal Education</h2>
         <div class="space-y-4 sm:space-y-6">
           <motion.div
             v-for="(edu, index) in education"
             :key="index"
-            :initial="{ opacity: 0, x: -30 }"
-            :animate="isVisible ? { opacity: 1, x: 0 } : { opacity: 0, x: -30 }"
+            :initial="reducedMotion ? false : { opacity: 0, x: -30 }"
+            :animate="
+              reducedMotion
+                ? { opacity: 1, x: 0 }
+                : isVisible
+                  ? { opacity: 1, x: 0 }
+                  : { opacity: 0, x: -30 }
+            "
             :whileHover="{
               scale: 1.03,
               backgroundColor: 'rgba(255, 255, 255, 0.12)',
               borderColor: 'rgba(59, 130, 246, 0.5)',
               boxShadow: '0 8px 30px rgba(59, 130, 246, 0.2)'
             }"
-            :transition="{
-              duration: 0.5,
-              delay: 0.2 + index * 0.1
-            }"
-            class="edu-card flex flex-col sm:flex-row sm:items-center sm:justify-between rounded-lg p-3 sm:p-4 gap-2 sm:gap-0 cursor-pointer border border-transparent"
+            :transition="
+              isVisible ? { duration: 0.2 } : { duration: 0.5, delay: 0.2 + index * 0.1 }
+            "
+            class="edu-card flex flex-col sm:flex-row sm:items-center sm:justify-between rounded-lg p-3 sm:p-4 gap-2 sm:gap-0 cursor-default border border-transparent"
           >
             <div class="grow">
               <h3 class="text-base sm:text-lg font-medium text-white mb-1 sm:mb-2">
@@ -52,31 +72,37 @@
           </motion.div>
         </div>
 
-        <hr class="my-4 sm:my-6 border-gray-600" />
+        <hr class="my-4 sm:my-6 border-gray-600" aria-hidden="true" />
 
+        <h2 id="courses-heading" class="sr-only">Courses & Certifications</h2>
         <div class="space-y-3 sm:space-y-4">
           <motion.div
             v-for="(course, index) in courses"
             :key="index"
-            :initial="{ opacity: 0, x: -30 }"
-            :animate="isVisible ? { opacity: 1, x: 0 } : { opacity: 0, x: -30 }"
+            :initial="reducedMotion ? false : { opacity: 0, x: -30 }"
+            :animate="
+              reducedMotion
+                ? { opacity: 1, x: 0 }
+                : isVisible
+                  ? { opacity: 1, x: 0 }
+                  : { opacity: 0, x: -30 }
+            "
             :whileHover="{
               scale: 1.03,
               backgroundColor: 'rgba(255, 255, 255, 0.12)',
               borderColor: 'rgba(168, 85, 247, 0.5)',
               boxShadow: '0 8px 30px rgba(168, 85, 247, 0.2)'
             }"
-            :transition="{
-              duration: 0.5,
-              delay: 0.4 + index * 0.1
-            }"
-            class="course-card flex flex-col sm:flex-row sm:items-center sm:justify-between rounded-lg p-3 sm:p-4 gap-2 sm:gap-0 cursor-pointer border border-transparent"
+            :transition="
+              isVisible ? { duration: 0.2 } : { duration: 0.5, delay: 0.4 + index * 0.1 }
+            "
+            class="course-card flex flex-col sm:flex-row sm:items-center sm:justify-between rounded-lg p-3 sm:p-4 gap-2 sm:gap-0 cursor-default border border-transparent"
           >
             <div class="grow">
               <h4 class="text-sm sm:text-base font-medium text-white mb-1 sm:mb-2">
                 {{ course.provider }}
               </h4>
-              <p class="text-indigo-300 font-medium text-xs sm:text-sm">
+              <p class="text-purple-300 font-medium text-xs sm:text-sm">
                 {{ course.name }}
               </p>
             </div>
@@ -93,8 +119,10 @@
 <script setup lang="ts">
 import { motion } from 'motion-v'
 import { useScrollAnimation } from '@/composables/useScrollAnimation'
+import { usePrefersReducedMotion } from '@/composables/usePrefersReducedMotion'
 
 const { elementRef, isVisible } = useScrollAnimation()
+const reducedMotion = usePrefersReducedMotion()
 
 interface Education {
   institution: string

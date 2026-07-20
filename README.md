@@ -47,4 +47,4 @@ npm run build
 
 ## 🌐 Live Demo
 
-[gurmeshevskimario.com](https://gurmeshevskimario.com/)
+[mariogurmesevski.com](https://mariogurmesevski.com/)
